@@ -1,0 +1,33 @@
+name: Formatting repair preview
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  format:
+    if: github.head_ref == 'security/dependabot-remediation-2026-12-01' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
+        with:
+          python-version: '3.11'
+      - name: Preview deterministic formatting
+        run: |
+          pip install ruff==0.4.4
+          ruff format .
+          python - <<'PY'
+          import json, pathlib, subprocess
+          paths = subprocess.check_output(['git', 'diff', '--name-only', '-z']).decode().split('\0')
+          for p in paths:
+              if p and p.endswith('.py'):
+                  print('FORMATPATCH:' + json.dumps([p, pathlib.Path(p).read_text()]))
+          print('FORMATPATCH_COMPLETE')
+          PY
+      - name: Inspect remaining lint failures
+        run: ruff check .
