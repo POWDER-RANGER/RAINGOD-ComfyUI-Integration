@@ -20,6 +20,7 @@ jobs:
       - name: Preview deterministic formatting
         run: |
           pip install ruff==0.4.4
+          ruff check --fix . || true
           ruff format .
           python - <<'PY'
           import json, pathlib, subprocess
