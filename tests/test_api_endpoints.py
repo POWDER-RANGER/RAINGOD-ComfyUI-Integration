@@ -5,13 +5,14 @@ All tests use a mocked ComfyUIClient so no real ComfyUI process is required.
 
 from __future__ import annotations
 
-import pytest
-from fastapi.testclient import TestClient
+from typing import ClassVar
 
+from fastapi.testclient import TestClient
 
 # ---------------------------------------------------------------------------
 # GET /
 # ---------------------------------------------------------------------------
+
 
 class TestRoot:
     def test_returns_200(self, client: TestClient) -> None:
@@ -33,6 +34,7 @@ class TestRoot:
 # ---------------------------------------------------------------------------
 # GET /health
 # ---------------------------------------------------------------------------
+
 
 class TestHealth:
     def test_returns_200(self, client: TestClient) -> None:
@@ -63,6 +65,7 @@ class TestHealth:
 # GET /config
 # ---------------------------------------------------------------------------
 
+
 class TestConfig:
     def test_returns_200(self, client: TestClient) -> None:
         assert client.get("/config").status_code == 200
@@ -84,6 +87,7 @@ class TestConfig:
 # ---------------------------------------------------------------------------
 # GET /presets
 # ---------------------------------------------------------------------------
+
 
 class TestPresets:
     def test_returns_200(self, client: TestClient) -> None:
@@ -122,8 +126,9 @@ class TestPresets:
 # POST /generate
 # ---------------------------------------------------------------------------
 
+
 class TestGenerate:
-    _VALID_PAYLOAD = {
+    _VALID_PAYLOAD: ClassVar[dict[str, str]] = {
         "prompt": "neon synthwave cityscape at dusk",
         "negative_prompt": "blurry, low quality",
         "preset": "quality",
@@ -200,6 +205,7 @@ class TestGenerate:
 
     def test_all_sampler_presets_accepted(self, client: TestClient) -> None:
         from backend.rain_backend_config import SAMPLER_PRESETS
+
         for preset_name in SAMPLER_PRESETS:
             payload = {**self._VALID_PAYLOAD, "preset": preset_name}
             r = client.post("/generate", json=payload)
@@ -207,6 +213,7 @@ class TestGenerate:
 
     def test_all_resolution_presets_accepted(self, client: TestClient) -> None:
         from backend.rain_backend_config import RESOLUTION_PRESETS
+
         for res_name in RESOLUTION_PRESETS:
             payload = {**self._VALID_PAYLOAD, "resolution": res_name}
             r = client.post("/generate", json=payload)
@@ -217,8 +224,9 @@ class TestGenerate:
 # POST /batch-generate
 # ---------------------------------------------------------------------------
 
+
 class TestBatchGenerate:
-    _SINGLE = {
+    _SINGLE: ClassVar[dict[str, str]] = {
         "prompt": "abstract neon art",
         "preset": "fast",
         "resolution": "thumbnail",
@@ -252,6 +260,7 @@ class TestBatchGenerate:
 # GET /queue/status
 # ---------------------------------------------------------------------------
 
+
 class TestQueueStatus:
     def test_returns_200(self, client: TestClient) -> None:
         assert client.get("/queue/status").status_code == 200
@@ -265,6 +274,7 @@ class TestQueueStatus:
 # ---------------------------------------------------------------------------
 # DELETE /queue/{prompt_id}
 # ---------------------------------------------------------------------------
+
 
 class TestCancelQueue:
     def test_cancel_returns_200(self, client: TestClient) -> None:
@@ -284,6 +294,7 @@ class TestCancelQueue:
 # ---------------------------------------------------------------------------
 # GET /outputs/{filename}
 # ---------------------------------------------------------------------------
+
 
 class TestOutputsEndpoint:
     def test_missing_file_returns_404(self, client: TestClient) -> None:

@@ -58,6 +58,7 @@ def app():
 def client(app) -> TestClient:
     """Return a session-scoped synchronous TestClient."""
     import backend.rain_backend as mod
+
     tc = TestClient(app)
     mod.client = _make_mock_comfyui_client()
     return tc
@@ -68,15 +69,31 @@ def tmp_workflows_dir(tmp_path: Path) -> Path:
     """Return a temporary directory pre-seeded with a minimal workflow JSON."""
     wf = {
         "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "test.safetensors"}},
-        "2": {"class_type": "CLIPTextEncode", "inputs": {"text": "test positive", "clip": ["1", 1]}},
-        "3": {"class_type": "CLIPTextEncode", "inputs": {"text": "test negative", "clip": ["1", 1]}},
-        "4": {"class_type": "EmptyLatentImage", "inputs": {"width": 512, "height": 512, "batch_size": 1}},
+        "2": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {"text": "test positive", "clip": ["1", 1]},
+        },
+        "3": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {"text": "test negative", "clip": ["1", 1]},
+        },
+        "4": {
+            "class_type": "EmptyLatentImage",
+            "inputs": {"width": 512, "height": 512, "batch_size": 1},
+        },
         "5": {
             "class_type": "KSampler",
             "inputs": {
-                "model": ["1", 0], "positive": ["2", 0], "negative": ["3", 0],
-                "latent_image": ["4", 0], "seed": 0, "steps": 20, "cfg": 7.0,
-                "sampler_name": "euler", "scheduler": "normal", "denoise": 1.0,
+                "model": ["1", 0],
+                "positive": ["2", 0],
+                "negative": ["3", 0],
+                "latent_image": ["4", 0],
+                "seed": 0,
+                "steps": 20,
+                "cfg": 7.0,
+                "sampler_name": "euler",
+                "scheduler": "normal",
+                "denoise": 1.0,
             },
         },
         "6": {"class_type": "VAEDecode", "inputs": {"samples": ["5", 0], "vae": ["1", 2]}},
