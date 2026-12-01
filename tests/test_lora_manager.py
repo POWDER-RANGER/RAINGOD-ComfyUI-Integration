@@ -7,12 +7,12 @@ from pathlib import Path
 import pytest
 
 from backend.lora_manager import LoRAManager, LoRANotFoundError, _stem_to_slug
-from backend.rain_backend_config import LoRAConfig, LORA_MAPPINGS
-
+from backend.rain_backend_config import LORA_MAPPINGS, LoRAConfig
 
 # ---------------------------------------------------------------------------
 # _stem_to_slug (module-level helper)
 # ---------------------------------------------------------------------------
+
 
 class TestStemToSlug:
     def test_lowercase_passthrough(self) -> None:
@@ -40,6 +40,7 @@ class TestStemToSlug:
 # LoRAManager construction — seeded from static config
 # ---------------------------------------------------------------------------
 
+
 class TestLoRAManagerInit:
     def test_registry_seeded_from_config(self) -> None:
         mgr = LoRAManager()
@@ -62,6 +63,7 @@ class TestLoRAManagerInit:
 # ---------------------------------------------------------------------------
 # LoRAManager.scan
 # ---------------------------------------------------------------------------
+
 
 class TestLoRAManagerScan:
     def test_scan_returns_sorted_list(self, tmp_lora_dir: Path) -> None:
@@ -102,6 +104,7 @@ class TestLoRAManagerScan:
 # LoRAManager.get / load
 # ---------------------------------------------------------------------------
 
+
 class TestLoRAManagerGetLoad:
     def test_get_known_entry_returns_config(self) -> None:
         mgr = LoRAManager()
@@ -128,6 +131,7 @@ class TestLoRAManagerGetLoad:
 # LoRAManager.available
 # ---------------------------------------------------------------------------
 
+
 class TestLoRAManagerAvailable:
     def test_available_returns_sorted_list(self) -> None:
         mgr = LoRAManager()
@@ -144,6 +148,7 @@ class TestLoRAManagerAvailable:
 # ---------------------------------------------------------------------------
 # LoRAManager.build_loader_node
 # ---------------------------------------------------------------------------
+
 
 class TestLoRAManagerBuildLoaderNode:
     def test_returns_dict_with_required_keys(self) -> None:
@@ -176,11 +181,15 @@ class TestLoRAManagerBuildLoaderNode:
 # LoRAManager.build_lora_chain
 # ---------------------------------------------------------------------------
 
+
 class TestBuildLoraChain:
     def _base_graph(self) -> dict:
         """Minimal valid workflow graph."""
         return {
-            "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "test.safetensors"}},
+            "1": {
+                "class_type": "CheckpointLoaderSimple",
+                "inputs": {"ckpt_name": "test.safetensors"},
+            },
             "2": {"class_type": "CLIPTextEncode", "inputs": {"text": "pos", "clip": ["1", 1]}},
             "3": {"class_type": "CLIPTextEncode", "inputs": {"text": "neg", "clip": ["1", 1]}},
             "5": {"class_type": "KSampler", "inputs": {"model": ["1", 0]}},
@@ -230,6 +239,7 @@ class TestBuildLoraChain:
 # ---------------------------------------------------------------------------
 # LoRAManager.merge_configs
 # ---------------------------------------------------------------------------
+
 
 class TestMergeConfigs:
     def _cfg(self, filename: str, sm: float = 0.8, sc: float = 0.8) -> LoRAConfig:
@@ -282,6 +292,7 @@ class TestMergeConfigs:
 # ---------------------------------------------------------------------------
 # LoRAManager.as_dict / summary
 # ---------------------------------------------------------------------------
+
 
 class TestLoRAManagerSummary:
     def test_as_dict_contains_all_keys(self) -> None:

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -10,10 +9,10 @@ import pytest
 from backend.rain_backend_config import LoRAConfig
 from backend.workflow_builder import WorkflowBuilder
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_builder(tmp_path: Path | None = None) -> WorkflowBuilder:
     return WorkflowBuilder(
@@ -25,6 +24,7 @@ def _make_builder(tmp_path: Path | None = None) -> WorkflowBuilder:
 # ---------------------------------------------------------------------------
 # build_txt2img
 # ---------------------------------------------------------------------------
+
 
 class TestBuildTxt2img:
     def _build(self, **kwargs) -> dict:
@@ -103,8 +103,9 @@ class TestBuildTxt2img:
 
     def test_checkpoint_override(self) -> None:
         b = _make_builder()
-        graph = b.build_txt2img("p", "", 512, 512, 20, 7.0, "euler", "normal", 0,
-                                checkpoint="override.safetensors")
+        graph = b.build_txt2img(
+            "p", "", 512, 512, 20, 7.0, "euler", "normal", 0, checkpoint="override.safetensors"
+        )
         assert graph["1"]["inputs"]["ckpt_name"] == "override.safetensors"
 
     def test_batch_size_default_is_one(self) -> None:
@@ -120,13 +121,12 @@ class TestBuildTxt2img:
 # LoRA injection
 # ---------------------------------------------------------------------------
 
+
 class TestLoRAInjection:
     def _build_with_lora(self, **lora_kwargs) -> dict:
         b = _make_builder()
         lora = LoRAConfig(filename="test_lora.safetensors", **lora_kwargs)
-        return b.build_txt2img(
-            "test", "", 512, 512, 20, 7.0, "euler", "normal", 0, lora=lora
-        )
+        return b.build_txt2img("test", "", 512, 512, 20, 7.0, "euler", "normal", 0, lora=lora)
 
     def test_lora_node_inserted(self) -> None:
         graph = self._build_with_lora()
@@ -178,6 +178,7 @@ class TestLoRAInjection:
 # build_img2img
 # ---------------------------------------------------------------------------
 
+
 class TestBuildImg2img:
     def _build(self, **kwargs) -> dict:
         b = _make_builder()
@@ -221,11 +222,10 @@ class TestBuildImg2img:
 # build_upscale_pass
 # ---------------------------------------------------------------------------
 
+
 class TestBuildUpscalePass:
     def _base(self) -> dict:
-        return _make_builder().build_txt2img(
-            "p", "", 512, 512, 20, 7.0, "euler", "normal", 0
-        )
+        return _make_builder().build_txt2img("p", "", 512, 512, 20, 7.0, "euler", "normal", 0)
 
     def test_adds_upscale_nodes(self) -> None:
         b = _make_builder()
@@ -256,6 +256,7 @@ class TestBuildUpscalePass:
 # from_template
 # ---------------------------------------------------------------------------
 
+
 class TestFromTemplate:
     def test_loads_template(self, tmp_workflows_dir: Path) -> None:
         b = WorkflowBuilder(workflows_dir=tmp_workflows_dir)
@@ -275,11 +276,14 @@ class TestFromTemplate:
 
     def test_multiple_patches(self, tmp_workflows_dir: Path) -> None:
         b = WorkflowBuilder(workflows_dir=tmp_workflows_dir)
-        graph = b.from_template("test_workflow", patches={
-            "2.text": "pos",
-            "3.text": "neg",
-            "5.seed": 777,
-        })
+        graph = b.from_template(
+            "test_workflow",
+            patches={
+                "2.text": "pos",
+                "3.text": "neg",
+                "5.seed": 777,
+            },
+        )
         assert graph["2"]["inputs"]["text"] == "pos"
         assert graph["3"]["inputs"]["text"] == "neg"
         assert graph["5"]["inputs"]["seed"] == 777
@@ -298,6 +302,7 @@ class TestFromTemplate:
 # ---------------------------------------------------------------------------
 # list_templates
 # ---------------------------------------------------------------------------
+
 
 class TestListTemplates:
     def test_returns_list(self, tmp_workflows_dir: Path) -> None:

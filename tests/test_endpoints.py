@@ -14,16 +14,12 @@ Covers:
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-from unittest.mock import patch, MagicMock
-
-import pytest
-
+from typing import ClassVar
 
 # ---------------------------------------------------------------------------
 # Root
 # ---------------------------------------------------------------------------
+
 
 class TestRoot:
     def test_returns_200(self, client):
@@ -31,7 +27,7 @@ class TestRoot:
         assert r.status_code == 200
 
     def test_has_name_and_version(self, client):
-        body = r = client.get("/").json()
+        body = client.get("/").json()
         assert "name" in body
         assert "version" in body
         assert body["docs"] == "/docs"
@@ -40,6 +36,7 @@ class TestRoot:
 # ---------------------------------------------------------------------------
 # Health
 # ---------------------------------------------------------------------------
+
 
 class TestHealth:
     def test_health_ok(self, client):
@@ -54,6 +51,7 @@ class TestHealth:
     def test_health_degraded_when_comfyui_down(self, app, client):
         """When ComfyUI health check returns False, status should be 'degraded'."""
         import backend.rain_backend as mod
+
         original_hc = mod.client.health_check.return_value
         mod.client.health_check.return_value = False
         try:
@@ -68,12 +66,19 @@ class TestHealth:
 # Config
 # ---------------------------------------------------------------------------
 
+
 class TestConfig:
     def test_returns_expected_keys(self, client):
         r = client.get("/config")
         assert r.status_code == 200
         body = r.json()
-        for key in ("comfyui_url", "gpu_tier", "resolution_presets", "sampler_presets", "lora_styles"):
+        for key in (
+            "comfyui_url",
+            "gpu_tier",
+            "resolution_presets",
+            "sampler_presets",
+            "lora_styles",
+        ):
             assert key in body, f"Missing key: {key}"
 
     def test_resolution_presets_is_list(self, client):
@@ -85,6 +90,7 @@ class TestConfig:
 # ---------------------------------------------------------------------------
 # Presets
 # ---------------------------------------------------------------------------
+
 
 class TestPresets:
     def test_returns_200(self, client):
@@ -117,8 +123,9 @@ class TestPresets:
 # Generate
 # ---------------------------------------------------------------------------
 
+
 class TestGenerate:
-    _VALID_PAYLOAD = {
+    _VALID_PAYLOAD: ClassVar[dict[str, str]] = {
         "prompt": "glowing neon city at night, synthwave aesthetic",
         "negative_prompt": "blurry, low quality",
         "preset": "quality",
@@ -131,8 +138,14 @@ class TestGenerate:
 
     def test_response_has_required_fields(self, client):
         body = client.post("/generate", json=self._VALID_PAYLOAD).json()
-        for field in ("prompt_id", "job_id", "status", "estimated_time",
-                      "preset_used", "resolution_used"):
+        for field in (
+            "prompt_id",
+            "job_id",
+            "status",
+            "estimated_time",
+            "preset_used",
+            "resolution_used",
+        ):
             assert field in body, f"Response missing field '{field}'"
 
     def test_status_is_queued(self, client):
@@ -171,6 +184,7 @@ class TestGenerate:
 
     def test_with_all_resolution_presets(self, client):
         from backend.rain_backend_config import RESOLUTION_PRESETS
+
         for res_key in RESOLUTION_PRESETS:
             payload = {**self._VALID_PAYLOAD, "resolution": res_key}
             r = client.post("/generate", json=payload)
@@ -178,6 +192,7 @@ class TestGenerate:
 
     def test_with_all_sampler_presets(self, client):
         from backend.rain_backend_config import SAMPLER_PRESETS
+
         for preset_key in SAMPLER_PRESETS:
             payload = {**self._VALID_PAYLOAD, "preset": preset_key}
             r = client.post("/generate", json=payload)
@@ -188,8 +203,9 @@ class TestGenerate:
 # Batch Generate
 # ---------------------------------------------------------------------------
 
+
 class TestBatchGenerate:
-    _BASE_REQ = {
+    _BASE_REQ: ClassVar[dict[str, str]] = {
         "prompt": "abstract album art",
         "preset": "fast",
         "resolution": "thumbnail",
@@ -223,19 +239,21 @@ class TestBatchGenerate:
 # Queue Status
 # ---------------------------------------------------------------------------
 
+
 class TestQueueStatus:
     def test_returns_200(self, client):
         r = client.get("/queue/status")
         assert r.status_code == 200
 
     def test_has_queue_keys(self, client):
-        body = r = client.get("/queue/status").json()
+        body = client.get("/queue/status").json()
         assert "queue_running" in body or "queue_pending" in body
 
 
 # ---------------------------------------------------------------------------
 # Queue Cancel
 # ---------------------------------------------------------------------------
+
 
 class TestQueueCancel:
     def test_cancel_returns_cancelled_true(self, client):
@@ -250,6 +268,7 @@ class TestQueueCancel:
 # Outputs endpoint
 # ---------------------------------------------------------------------------
 
+
 class TestOutputs:
     def test_missing_file_returns_404(self, client):
         r = client.get("/outputs/does_not_exist.png")
@@ -263,7 +282,6 @@ class TestOutputs:
 
     def test_valid_file_served(self, client, tmp_path, monkeypatch):
         """A file that exists in the outputs dir should be served."""
-        from pathlib import Path
         import backend.rain_backend as mod
 
         # Temporarily redirect OUTPUT_DIR to a temp directory
@@ -271,7 +289,7 @@ class TestOutputs:
         test_output_dir = tmp_path / "outputs"
         test_output_dir.mkdir()
         test_file = test_output_dir / "test_image.png"
-        # Write a minimal 1×1 PNG (89 bytes)
+        # Write a minimal 1x1 PNG (89 bytes)
         test_file.write_bytes(
             b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01"
             b"\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00"
@@ -289,4 +307,3 @@ class TestOutputs:
 # ---------------------------------------------------------------------------
 # Helper import alias to avoid circular fixture issues
 # ---------------------------------------------------------------------------
-from fastapi.testclient import TestClient as TestClientImport

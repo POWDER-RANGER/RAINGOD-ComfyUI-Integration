@@ -11,10 +11,10 @@ import requests
 from backend.comfyui_client import CircuitBreaker, CircuitState, ComfyUIClient
 from backend.rain_backend_config import ComfyUIConfig
 
-
 # ---------------------------------------------------------------------------
 # CircuitBreaker unit tests
 # ---------------------------------------------------------------------------
+
 
 class TestCircuitBreakerInitialState:
     def test_starts_closed(self) -> None:
@@ -77,6 +77,7 @@ class TestCircuitBreakerHalfOpen:
 # ComfyUIClient unit tests
 # ---------------------------------------------------------------------------
 
+
 class TestComfyUIClientHealthCheck:
     def test_health_check_true_on_200(self) -> None:
         cfg = ComfyUIConfig(host="127.0.0.1", port=19999)
@@ -90,7 +91,8 @@ class TestComfyUIClientHealthCheck:
         cfg = ComfyUIConfig(host="127.0.0.1", port=19999)
         client = ComfyUIClient(comfyui_config=cfg, max_retries=0)
         with patch.object(
-            client._session, "get",
+            client._session,
+            "get",
             side_effect=requests.exceptions.ConnectionError("refused"),
         ):
             assert client.health_check() is False
@@ -177,13 +179,15 @@ class TestComfyUIClientRetry:
             max_retries=1,
             retry_delay_base=0.01,
         )
-        with patch.object(
-            client._session,
-            "request",
-            side_effect=requests.exceptions.ConnectionError("always fails"),
+        with (
+            patch.object(
+                client._session,
+                "request",
+                side_effect=requests.exceptions.ConnectionError("always fails"),
+            ),
+            pytest.raises(requests.exceptions.ConnectionError),
         ):
-            with pytest.raises(requests.exceptions.ConnectionError):
-                client.queue_prompt({}, deduplicate=False)
+            client.queue_prompt({}, deduplicate=False)
 
 
 class TestComfyUIClientDedup:

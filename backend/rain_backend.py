@@ -26,7 +26,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Path as FPath
+from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import Path as FPath
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
@@ -37,6 +38,8 @@ from .rain_backend_config import (
     RESOLUTION_PRESETS,
     SAMPLER_PRESETS,
     QualityTier,
+)
+from .rain_backend_config import (
     config as rain_config,
 )
 from .workflow_builder import WorkflowBuilder
@@ -77,7 +80,7 @@ OUTPUT_DIR = Path("outputs")
 
 
 @asynccontextmanager
-async def lifespan(application: FastAPI):  # noqa: ARG001
+async def lifespan(application: FastAPI):
     """FastAPI lifespan handler — initialise and tear down the ComfyUI client."""
     global client
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -121,6 +124,7 @@ def _get_client() -> ComfyUIClient:
 # ---------------------------------------------------------------------------
 # Pydantic Models
 # ---------------------------------------------------------------------------
+
 
 class GenerateRequest(BaseModel):
     prompt: str = Field(..., min_length=1, max_length=4096, description="Positive prompt")
@@ -171,6 +175,7 @@ _START_TIME = time.monotonic()
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
+
 
 @app.get("/", summary="Root")
 async def root() -> dict[str, str]:
