@@ -22,6 +22,7 @@ import logging
 import os
 import time
 import uuid
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
@@ -80,7 +81,7 @@ OUTPUT_DIR = Path("outputs")
 
 
 @asynccontextmanager
-async def lifespan(application: FastAPI):
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     """FastAPI lifespan handler — initialise and tear down the ComfyUI client."""
     global client
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

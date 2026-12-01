@@ -19,7 +19,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
+from typing import Any, cast
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -227,7 +227,7 @@ class ComfyUIClient:
         url = f"{self._cfg.history_url}/{prompt_id}"
         resp = self._request("GET", url)
         data: dict[str, Any] = resp.json()
-        return data.get(prompt_id, {})
+        return cast(dict[str, Any], data.get(prompt_id, {}))
 
     def wait_for_completion(
         self,
